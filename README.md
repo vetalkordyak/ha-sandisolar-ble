@@ -46,10 +46,21 @@ and should work too. If you try another model, please open an issue with the
 3. The logger shows up under **Settings → Devices & services → Discovered**. Click **Add**.
    Or add it manually and enter the logger name printed on the stick (e.g. `WF12345678`).
 
+### First connection: enable Bluetooth on the inverter
+
+On the tested inverter, Bluetooth discovery must first be enabled in the
+[HaiPower app](https://play.google.com/store/apps/details?id=com.aohai.power), in the inverter's
+**Setting → General Setting** screen:
+
+1. Set **Bluetooth Enabled → Enable**.
+2. Press **Set** — selecting *Enable* alone is not sufficient.
+3. The logger (`WFxxxxxxxx`) now advertises over Bluetooth and Home Assistant discovers it within a minute.
+
+If the logger later stops being discovered (for example after a power cut), repeat **Enable → Set**.
+The app may still display *Enabled* even when Bluetooth is off.
+
 ### Requirements
 
-- Bluetooth must be enabled on the inverter: in the HaiPower app, **Setting → General Setting →
-  Bluetooth Enabled → Enable → Set**.
 - A connectable Bluetooth adapter or ESPHome proxy within range of the logger.
 - While Home Assistant is connected (a few seconds each minute), the HaiPower app *Local Tool*
   may not be able to connect at the same moment.
@@ -87,7 +98,12 @@ and should work too. If you try another model, please open an issue with the
 **Встановлення:** HACS → ⋮ → *Custom repositories* → `https://github.com/vetalkordyak/ha-sandisolar-ble`
 (категорія *Integration*) → встановити → перезапустити Home Assistant → «Налаштування → Пристрої та служби → Виявлено» → «Додати».
 
-**Важливо:** у застосунку HaiPower має бути ввімкнений Bluetooth: *Setting → General Setting → Bluetooth Enabled → Enable → Set*.
+**Перше підключення:** у застосунку HaiPower відкрийте інвертор → *Setting → General Setting*:
+1. *Bluetooth Enabled* → **Enable**;
+2. натисніть **Set** (лише вибрати *Enable* недостатньо).
+
+Якщо логер згодом перестане знаходитися (наприклад, після вимкнення світла), повторіть *Enable → Set*:
+застосунок може показувати *Enabled*, навіть коли Bluetooth вимкнений.
 Проксі або адаптер мають бути в зоні дії логера.
 
 Протокол — за матеріалами проєкту [PiotrAuguscik/sandisolar-esp32](https://github.com/PiotrAuguscik/sandisolar-esp32).

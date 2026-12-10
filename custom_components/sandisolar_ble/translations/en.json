@@ -1,0 +1,10 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": {"description": "Add SANDISOLAR inverter logger {name}? Data is read over Bluetooth (read-only)."},
+      "user": {"data": {"logger": "Logger name (e.g. WF12345678)"}}
+    },
+    "abort": {"already_configured": "Already configured"}
+  }
+}

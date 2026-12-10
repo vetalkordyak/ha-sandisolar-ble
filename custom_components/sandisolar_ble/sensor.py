@@ -1,58 +1,110 @@
 from __future__ import annotations
 
-from homeassistant.components.sensor import SensorDeviceClass as D, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE, UnitOfElectricCurrent as A, UnitOfElectricPotential as V, UnitOfFrequency as F, UnitOfPower as W, UnitOfTemperature as T
+from homeassistant.components.sensor import SensorDeviceClass as D, SensorEntity, SensorStateClass as S
+from homeassistant.const import (
+    PERCENTAGE,
+    EntityCategory,
+    UnitOfApparentPower,
+    UnitOfElectricCurrent,
+    UnitOfElectricPotential,
+    UnitOfEnergy,
+    UnitOfFrequency,
+    UnitOfPower,
+    UnitOfTemperature,
+    UnitOfTime,
+)
+from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-SENSORS = [
-    ("battery_soc", "Battery SOC", PERCENTAGE, D.BATTERY),
-    ("battery_voltage", "Battery voltage", V.VOLT, D.VOLTAGE),
-    ("battery_current", "Battery current", A.AMPERE, D.CURRENT),
-    ("battery_temperature", "Battery temperature", T.CELSIUS, D.TEMPERATURE),
-    ("battery_soh", "Battery SOH", PERCENTAGE, None),
-    ("battery_charge_power", "Battery charge power", W.WATT, D.POWER),
-    ("battery_discharge_power", "Battery discharge power", W.WATT, D.POWER),
-    ("bms_max_charge_current", "BMS max charge current", A.AMPERE, D.CURRENT),
-    ("bms_max_discharge_current", "BMS max discharge current", A.AMPERE, D.CURRENT),
-    ("grid_voltage", "Grid voltage", V.VOLT, D.VOLTAGE),
-    ("grid_current", "Grid current", A.AMPERE, D.CURRENT),
-    ("grid_frequency", "Grid frequency", F.HERTZ, D.FREQUENCY),
-    ("power_from_grid", "Power from grid", W.WATT, D.POWER),
-    ("eps_voltage", "Output voltage", V.VOLT, D.VOLTAGE),
-    ("eps_frequency", "Output frequency", F.HERTZ, D.FREQUENCY),
-    ("eps_power", "Output power", W.WATT, D.POWER),
-    ("load_power", "Load power", W.WATT, D.POWER),
-    ("status", "Inverter status", None, None),
-    ("fault", "Fault code", None, None),
-    ("warning", "Warning code", None, None),
-]
+from .registers import GATES, INPUT, Reg
+
+UNITS = {
+    "%": (PERCENTAGE, None),
+    "V": (UnitOfElectricPotential.VOLT, D.VOLTAGE),
+    "A": (UnitOfElectricCurrent.AMPERE, D.CURRENT),
+    "W": (UnitOfPower.WATT, D.POWER),
+    "VA": (UnitOfApparentPower.VOLT_AMPERE, D.APPARENT_POWER),
+    "Hz": (UnitOfFrequency.HERTZ, D.FREQUENCY),
+    "C": (UnitOfTemperature.CELSIUS, D.TEMPERATURE),
+    "kWh": (UnitOfEnergy.KILO_WATT_HOUR, D.ENERGY),
+    "Ah": ("Ah", None),
+    "h": (UnitOfTime.HOURS, D.DURATION),
+    "rpm": ("rpm", None),
+}
+
+
+# Display names that differ from the key (keys are kept stable: they form the unique_id).
+NAMES = {
+    "status": "Inverter status", "fault": "Fault code", "warning": "Warning code",
+    "eps_voltage": "Output voltage", "eps_frequency": "Output frequency", "eps_current": "Output current",
+    "eps_power": "Output power", "eps_apparent_power": "Output apparent power",
+}
+
+
+ACRONYMS = {"soc": "SOC", "soh": "SOH", "bms": "BMS", "ac": "AC", "ntc": "NTC", "ipm": "IPM", "llc": "LLC", "pv": "PV"}
+
+
+def _title(key: str) -> str:
+    words = [ACRONYMS.get(w, w) for w in key.split("_")]
+    words = [("PV" + w[2:]) if w.startswith("pv") and w[2:].isdigit() else w for w in words]
+    return " ".join(words)[:1].upper() + " ".join(words)[1:]
+
+
+def _present(reg: Reg, data: dict) -> bool:
+    if not reg.optional:
+        return True
+    value = data.get(reg.key)
+    if not value:
+        return False
+    gate = GATES.get(reg.key)
+    return not gate or bool(data.get(gate))
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    c = entry.runtime_data
-    async_add_entities(Sensor(c, entry, *s) for s in SENSORS)
+    coordinator = entry.runtime_data
+    added: set[str] = set()
+
+    @callback
+    def _add_new() -> None:
+        data = coordinator.data or {}
+        new = [Sensor(coordinator, entry, r) for r in INPUT if r.key not in added and _present(r, data)]
+        if new:
+            added.update(s.reg.key for s in new)
+            async_add_entities(new)
+
+    _add_new()
+    entry.async_on_unload(coordinator.async_add_listener(_add_new))
 
 
 class Sensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator, entry, key, name, unit, dclass):
+    def __init__(self, coordinator, entry, reg: Reg) -> None:
         super().__init__(coordinator)
-        self._key = key
-        self._attr_name = name
-        self._attr_unique_id = f"{entry.data['logger']}_{key}"
+        self.reg = reg
+        logger = entry.data["logger"]
+        self._attr_name = NAMES.get(reg.key) or _title(reg.key)
+        self._attr_unique_id = f"{logger}_{reg.key}"
+        unit, dclass = UNITS.get(reg.unit, (None, None))
         self._attr_native_unit_of_measurement = unit
-        self._attr_device_class = dclass
-        if unit:
-            self._attr_state_class = SensorStateClass.MEASUREMENT
+        self._attr_device_class = D.BATTERY if reg.key == "battery_soc" else dclass
+        if reg.unit == "kWh":  # daily counters reset at midnight: total_increasing handles that
+            self._attr_state_class = S.TOTAL_INCREASING
+        elif unit:
+            self._attr_state_class = S.MEASUREMENT
+        if reg.diagnostic:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+        ident = coordinator.identity
         self._attr_device_info = DeviceInfo(
-            identifiers={("sandisolar_ble", entry.data["logger"])},
+            identifiers={("sandisolar_ble", logger)},
             name="SANDISOLAR inverter",
-            manufacturer="SANDISOLAR / Aohai",
-            model="AO-6KSL-G3 (SD-PRO-4865WP-EU)",
+            manufacturer=ident.get("manufacturer") or "SANDISOLAR / Aohai",
+            model=ident.get("model"),
+            serial_number=ident.get("serial"),
+            sw_version=ident.get("firmware"),
         )
 
     @property
     def native_value(self):
-        return (self.coordinator.data or {}).get(self._key)
+        return (self.coordinator.data or {}).get(self.reg.key)

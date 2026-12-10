@@ -11,50 +11,20 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .protocol import Reader
+from .registers import HOLDING_BLOCKS, INPUT_BLOCKS, decode, identity
 
 _LOGGER = logging.getLogger(__name__)
 DOMAIN = "sandisolar_ble"
 PLATFORMS = ["sensor"]
-BLOCKS = [(0, 60), (120, 50), (320, 40)]  # input registers
-
-
-def s16(v: int) -> int:
-    return v - 65536 if v > 32767 else v
-
-
-def u32(r: dict, a: int) -> int:
-    return (r[a] << 16) | r[a + 1]
-
-
-def decode(r: dict) -> dict:
-    return {
-        "status": r[0],
-        "fault": r[32],
-        "warning": r[33],
-        "grid_voltage": r[42] / 10,
-        "grid_current": s16(r[43]) / 10,
-        "grid_frequency": r[51] / 100,
-        "eps_frequency": r[54] / 100,
-        "eps_voltage": r[55] / 10,
-        "battery_voltage": r[127] / 10,
-        "battery_soc": r[128],
-        "battery_current": s16(r[141]) / 100,
-        "battery_temperature": s16(r[142]) / 10,
-        "bms_max_charge_current": r[143] / 10,
-        "bms_max_discharge_current": r[144] / 10,
-        "battery_soh": r[152],
-        "power_from_grid": u32(r, 320) / 10,
-        "load_power": u32(r, 330) / 10,
-        "eps_power": u32(r, 334) / 10,
-        "battery_discharge_power": u32(r, 349) / 10,
-        "battery_charge_power": u32(r, 351) / 10,
-    }
 
 
 class Coordinator(DataUpdateCoordinator[dict]):
     def __init__(self, hass: HomeAssistant, logger_name: str) -> None:
         super().__init__(hass, _LOGGER, name=f"{DOMAIN} {logger_name}", update_interval=timedelta(seconds=60))
         self.logger_name = logger_name
+        self.identity: dict[str, str | None] = {}
+        self.raw_input: dict[int, int] = {}
+        self.raw_holding: dict[int, int] = {}
 
     def _device(self):
         for info in bluetooth.async_discovered_service_info(self.hass, connectable=True):
@@ -73,10 +43,26 @@ class Coordinator(DataUpdateCoordinator[dict]):
         try:
             reader = Reader(client, self.logger_name.encode())
             await reader.start()
+            if not self.identity:
+                holding: dict[int, int] = {}
+                for start, count in HOLDING_BLOCKS:
+                    try:
+                        for i, v in enumerate(await reader.read(start, count, holding=True)):
+                            holding[start + i] = v
+                    except ValueError as err:
+                        _LOGGER.debug("holding block %s+%s skipped: %s", start, count, err)
+                self.identity = identity(holding) if holding else {"model": None}
+                self.raw_holding = holding
             regs: dict[int, int] = {}
-            for start, count in BLOCKS:
-                for i, v in enumerate(await reader.read(start, count)):
+            for start, count in INPUT_BLOCKS:
+                try:
+                    values = await reader.read(start, count)
+                except ValueError as err:  # e.g. Modbus exception: block not supported on this model
+                    _LOGGER.debug("block %s+%s skipped: %s", start, count, err)
+                    continue
+                for i, v in enumerate(values):
                     regs[start + i] = v
+            self.raw_input = regs
             return decode(regs)
         except Exception as err:  # noqa: BLE001
             raise UpdateFailed(f"read: {err}") from err

@@ -8,22 +8,36 @@ no soldering. Works with the host Bluetooth adapter or any **ESPHome Bluetooth p
 
 🇺🇦 [Українською нижче](#українською)
 
+## Tested devices
+
+| Inverter | Logger firmware | Battery / BMS | Status |
+|---|---|---|---|
+| SANDISOLAR SD-PRO-4865WP-EU (SANDISOLAR 6500W Off-Grid Solar Hybrid Inverter 48V) = Aohai AO-6KSL-G3, device type 3006 | V1.0.1.2 | Deye SE-G5.1 Pro over CAN (PYLON) | ✅ works |
+
+Other SANDISOLAR / Aohai inverters with the same `WFxxxxxxxx` BLE logger use the same Aohai Modbus map
+and should work too. If you try another model, please open an issue with the
+[diagnostics file](#adding-another-model-or-battery) — the serial number is removed from it automatically.
+
 ## Features
 
 - Auto-discovery of the logger over Bluetooth (manufacturer id 14945, service `00ff`).
-- Polls every 60 s: connects, reads Modbus input registers, disconnects.
+- Polls every 60 s: connects, reads the Modbus input registers (~470 registers in 5 blocks), disconnects.
+  Request size adapts to the negotiated Bluetooth MTU (works through ESPHome proxies).
 - **Read-only**: only Modbus functions 0x03/0x04 are ever sent. The integration never changes inverter settings.
-- 20 sensors:
+- Device model, nominal power, serial number and firmware are read from the inverter itself.
+- **Adaptive sensor set**: core sensors are always created; ~100 optional sensors appear automatically
+  as soon as your hardware reports a value for them. So a battery whose BMS sends cell data gets cell
+  sensors, an inverter with panels gets PV sensors, a parallel system gets parallel sensors, and so on.
 
-| Sensor | Unit |
+| Group | Sensors |
 |---|---|
-| Battery SOC / SOH | % |
-| Battery voltage / current / temperature | V / A / °C |
-| Battery charge / discharge power | W |
-| BMS max charge / discharge current | A |
-| Grid voltage / current / frequency, power from grid | V / A / Hz / W |
-| Output (EPS) voltage / frequency / power, load power | V / Hz / W |
-| Inverter status, fault code, warning code | — |
+| Core (always) | battery SOC / SOH / voltage / current / temperature / charge & discharge power, BMS charge & discharge current limits, grid voltage / current / frequency / power from grid, output voltage / frequency / power, load power, inverter status, fault code, warning code |
+| Battery / BMS (if reported) | rated & remaining capacity, cycle count, min / max cell voltage + cell index, cell voltage delta, min / max cell temperature + index, cell & module count, BMS status / error / warning words, BMS software & hardware version, BMS company code |
+| PV (if panels) | PV1…PV16 voltage / current / power, total PV power |
+| Generator (if running) | voltage, current, frequency, power |
+| Energy (kWh) | today / total for output, PV, battery charge & discharge, AC charge, load, grid import & export |
+| Diagnostic | inverter / boost / LLC / ambient / NTC temperatures, bus voltage, power factor, fan speed, operating time, derating mode, parallel role |
+| Parallel (if in a group) | parallel PV / grid / load / battery power |
 
 ## Installation
 
@@ -40,10 +54,17 @@ no soldering. Works with the host Bluetooth adapter or any **ESPHome Bluetooth p
 - While Home Assistant is connected (a few seconds each minute), the HaiPower app *Local Tool*
   may not be able to connect at the same moment.
 
+## Adding another model or battery
+
+1. Install the integration and let it run for a few minutes.
+2. **Settings → Devices & services → SANDISOLAR BLE → ⋮ → Download diagnostics.**
+   The file contains the decoded values and the raw non-zero registers (serial number removed).
+3. Open an issue with the file, your inverter model and battery/BMS. That is enough to add sensors or a model name.
+
 ## Notes
 
-- Cell voltages: the inverter exposes cell min/max registers, but many BMS (e.g. Deye over CAN/PYLON)
-  do not send them, so they are not included.
+- Some BMS do not send everything over CAN/RS-485. For example a Deye SE-G5.1 Pro over CAN (PYLON)
+  does not report cell voltages, so those sensors simply never appear.
 - Register map and BLE framing (AES-128-CBC wrapped Modbus RTU) are based on the excellent
   reverse-engineering work in [PiotrAuguscik/sandisolar-esp32](https://github.com/PiotrAuguscik/sandisolar-esp32).
 - Not affiliated with SANDISOLAR or Aohai. Use at your own risk.
@@ -58,7 +79,10 @@ no soldering. Works with the host Bluetooth adapter or any **ESPHome Bluetooth p
 
 - Сама знаходить логер, раз на 60 с підключається, читає регістри й відключається.
 - **Тільки читання**: налаштувань інвертора не змінює.
-- 20 датчиків: SOC, SOH, напруга/струм/температура/потужність батареї, ліміти BMS, мережа, вихід, навантаження, статус і коди помилок.
+- Перевірено на SANDISOLAR SD-PRO-4865WP-EU (SANDISOLAR 6500W Off-Grid Solar Hybrid Inverter 48V) з батареєю Deye SE-G5.1 Pro.
+- Основні датчики є завжди. Додаткові (комірки, цикли, ємність, PV, генератор, паралель, лічильники енергії)
+  з'являються самі, якщо ваш інвертор або BMS їх передає.
+- Інша модель або батарея: «⋮ → Завантажити діагностику» і відкрийте issue з цим файлом (серійний номер з нього вирізано).
 
 **Встановлення:** HACS → ⋮ → *Custom repositories* → `https://github.com/vetalkordyak/ha-sandisolar-ble`
 (категорія *Integration*) → встановити → перезапустити Home Assistant → «Налаштування → Пристрої та служби → Виявлено» → «Додати».

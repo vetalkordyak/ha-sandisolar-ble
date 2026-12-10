@@ -8,6 +8,9 @@
       "connectable": true
     }
   ],
+  "categories": [
+    "energy.solar_batteries"
+  ],
   "codeowners": [
     "@vetalkordyak"
   ],

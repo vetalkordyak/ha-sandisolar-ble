@@ -10,7 +10,7 @@ no soldering. Works with the host Bluetooth adapter or any **ESPHome Bluetooth p
 
 🇺🇦 [Українською нижче](#українською)
 
-<p align="center"><img src="https://raw.githubusercontent.com/bootuz-dinamon/Sandisolar-Aohai-AO-6KSL-G3-Home-Assistant-integration/224306a41fafe6603dbbb38728768a19de0a8024/SD-PRO-EU-6_8.webp" alt="SANDISOLAR SD-PRO-4865WP-EU inverter" width="360"><br><sub>SANDISOLAR SD-PRO-4865WP-EU (photo: <a href="https://github.com/bootuz-dinamon/Sandisolar-Aohai-AO-6KSL-G3-Home-Assistant-integration">bootuz-dinamon</a>)</sub></p>
+<p align="center"><img src="https://raw.githubusercontent.com/vetalkordyak/ha-sandisolar-ble/main/docs/inverter.webp" alt="SANDISOLAR SD-PRO-4865WP-EU inverter" width="360"><br><sub>SANDISOLAR SD-PRO-4865WP-EU (photo: <a href="https://github.com/bootuz-dinamon/Sandisolar-Aohai-AO-6KSL-G3-Home-Assistant-integration">bootuz-dinamon</a>)</sub></p>
 
 ## Tested devices
 

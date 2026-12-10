@@ -43,9 +43,23 @@ and should work too. If you try another model, please open an issue with the
 
 ## Installation
 
+### Home Assistant with the built-in Marketplace (HACS is part of Home Assistant)
+
+1. **Settings → Marketplace → Add from link** → `https://github.com/vetalkordyak/ha-sandisolar-ble` → **Add**.
+2. Open **SANDISOLAR BLE (read-only)** → **Install**, then restart Home Assistant.
+
+### Older Home Assistant with HACS
+
 1. HACS → ⋮ → **Custom repositories** → add `https://github.com/vetalkordyak/ha-sandisolar-ble`, category **Integration**.
 2. Install **SANDISOLAR BLE (read-only)** and restart Home Assistant.
-3. The logger shows up under **Settings → Devices & services → Discovered**. Click **Add**.
+
+### Manual
+
+Copy `custom_components/sandisolar_ble` into your `config/custom_components/` and restart Home Assistant.
+
+### Add the device
+
+1. The logger shows up under **Settings → Devices & services → Discovered**. Click **Add**.
    Or add it manually and enter the logger name printed on the stick (e.g. `WF12345678`).
 
 ### First connection: enable Bluetooth on the inverter
@@ -97,8 +111,10 @@ The app may still display *Enabled* even when Bluetooth is off.
   з'являються самі, якщо ваш інвертор або BMS їх передає.
 - Інша модель або батарея: «⋮ → Завантажити діагностику» і відкрийте issue з цим файлом (серійний номер з нього вирізано).
 
-**Встановлення:** HACS → ⋮ → *Custom repositories* → `https://github.com/vetalkordyak/ha-sandisolar-ble`
-(категорія *Integration*) → встановити → перезапустити Home Assistant → «Налаштування → Пристрої та служби → Виявлено» → «Додати».
+**Встановлення:**
+- Home Assistant із вбудованим Marketplace: *Налаштування → Marketplace → Додати з посилання* → `https://github.com/vetalkordyak/ha-sandisolar-ble` → *Встановити* → перезапустити Home Assistant.
+- Старіші версії з HACS: HACS → ⋮ → *Custom repositories* → те саме посилання, категорія *Integration* → встановити → перезапустити.
+- Потім: «Налаштування → Пристрої та служби → Виявлено» → «Додати».
 
 **Перше підключення:** у застосунку HaiPower відкрийте інвертор → *Setting → General Setting*:
 1. *Bluetooth Enabled* → **Enable**;

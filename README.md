@@ -1,5 +1,7 @@
 # SANDISOLAR BLE (read-only) for Home Assistant
 
+<img src="custom_components/sandisolar_ble/brand/icon.png" alt="icon" width="96" align="right">
+
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 
 Reads a **SANDISOLAR / Aohai** hybrid inverter (tested: SD-PRO-4865WP-EU = Aohai AO-6KSL-G3)

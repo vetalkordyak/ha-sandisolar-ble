@@ -16,6 +16,9 @@ from .registers import HOLDING_BLOCKS, INPUT_BLOCKS, decode, identity
 _LOGGER = logging.getLogger(__name__)
 DOMAIN = "sandisolar_ble"
 PLATFORMS = ["sensor"]
+# Bluetooth links through proxies drop now and then. Keep the last values for
+# this many failed polls in a row before the sensors become unavailable.
+MAX_MISSED_POLLS = 3
 
 
 class Coordinator(DataUpdateCoordinator[dict]):
@@ -25,6 +28,7 @@ class Coordinator(DataUpdateCoordinator[dict]):
         self.identity: dict[str, str | None] = {}
         self.raw_input: dict[int, int] = {}
         self.raw_holding: dict[int, int] = {}
+        self.missed_polls = 0
 
     def _device(self):
         for info in bluetooth.async_discovered_service_info(self.hass, connectable=True):
@@ -33,6 +37,20 @@ class Coordinator(DataUpdateCoordinator[dict]):
         return None
 
     async def _async_update_data(self) -> dict:
+        try:
+            data = await self._fetch()
+        except UpdateFailed as err:
+            self.missed_polls += 1
+            if self.data and self.missed_polls <= MAX_MISSED_POLLS:
+                _LOGGER.debug("poll %s/%s failed, keeping last values: %s", self.missed_polls, MAX_MISSED_POLLS, err)
+                return self.data
+            raise
+        if self.missed_polls:
+            _LOGGER.debug("poll recovered after %s missed", self.missed_polls)
+        self.missed_polls = 0
+        return data
+
+    async def _fetch(self) -> dict:
         device = self._device()
         if device is None:
             raise UpdateFailed(f"{self.logger_name} not seen by any connectable Bluetooth adapter/proxy")

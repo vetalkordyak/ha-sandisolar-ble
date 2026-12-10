@@ -27,6 +27,7 @@ and should work too. If you try another model, please open an issue with the
 - Auto-discovery of the logger over Bluetooth (manufacturer id 14945, service `00ff`).
 - Polls every 60 s: connects, reads the Modbus input registers (~470 registers in 5 blocks), disconnects.
   Request size adapts to the negotiated Bluetooth MTU (works through ESPHome proxies).
+- A single failed Bluetooth poll does not blank the sensors: the last values are kept for up to 3 missed polls (~3 min), then the sensors become unavailable.
 - **Read-only**: only Modbus functions 0x03/0x04 are ever sent. The integration never changes inverter settings.
 - Device model, nominal power, serial number and firmware are read from the inverter itself.
 - **Adaptive sensor set**: core sensors are always created; ~100 optional sensors appear automatically
@@ -106,7 +107,7 @@ The app may still display *Enabled* even when Bluetooth is off.
 через **штатний Wi-Fi/BLE логер** по Bluetooth: без хмари, без проводів RS-485 і без паяння.
 Працює з Bluetooth-адаптером сервера або з будь-яким **ESPHome Bluetooth proxy** (`active: true`).
 
-- Сама знаходить логер, раз на 60 с підключається, читає регістри й відключається.
+- Сама знаходить логер, раз на 60 с підключається, читає регістри й відключається. Поодинокі збої Bluetooth не роблять датчики недоступними: останні значення тримаються до 3 пропущених опитувань (~3 хв).
 - **Тільки читання**: налаштувань інвертора не змінює.
 - Перевірено на SANDISOLAR SD-PRO-4865WP-EU (SANDISOLAR 6500W Off-Grid Solar Hybrid Inverter 48V) з батареєю Deye SE-G5.1 Pro.
 - Основні датчики є завжди. Додаткові (комірки, цикли, ємність, PV, генератор, паралель, лічильники енергії)

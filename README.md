@@ -25,9 +25,9 @@ and should work too. If you try another model, please open an issue with the
 ## Features
 
 - Auto-discovery of the logger over Bluetooth (manufacturer id 14945, service `00ff`).
-- Polls every 60 s: connects, reads the Modbus input registers (~470 registers in 5 blocks), disconnects.
+- Polls every 2 minutes by default (adjustable from 30 s to 1 h in the integration's **Configure** dialog): connects, reads the Modbus input registers (~470 registers in 5 blocks), disconnects.
   Request size adapts to the negotiated Bluetooth MTU (works through ESPHome proxies).
-- A single failed Bluetooth poll does not blank the sensors: the last values are kept for up to 3 missed polls (~3 min), then the sensors become unavailable.
+- A single failed Bluetooth poll does not blank the sensors: the last values are kept for up to 3 missed polls (~6 min at the default interval), then the sensors become unavailable.
 - **Read-only**: only Modbus functions 0x03/0x04 are ever sent. The integration never changes inverter settings.
 - Device model, nominal power, serial number and firmware are read from the inverter itself.
 - **Adaptive sensor set**: core sensors are always created; ~100 optional sensors appear automatically
@@ -64,6 +64,9 @@ Copy `custom_components/sandisolar_ble` into your `config/custom_components/` an
 
 1. The logger shows up under **Settings → Devices & services → Discovered**. Click **Add**.
    Or add it manually and enter the logger name printed on the stick (e.g. `WF12345678`).
+2. Optional: **Settings → Devices & services → SANDISOLAR BLE → Configure** sets the poll interval
+   (default 120 s). Each poll briefly occupies a Bluetooth proxy; if other Bluetooth sensors on the same
+   proxy (e.g. Xiaomi thermometers) miss updates, use a longer interval or a dedicated proxy near the inverter.
 
 ### First connection: enable Bluetooth on the inverter
 
@@ -107,7 +110,7 @@ The app may still display *Enabled* even when Bluetooth is off.
 через **штатний Wi-Fi/BLE логер** по Bluetooth: без хмари, без проводів RS-485 і без паяння.
 Працює з Bluetooth-адаптером сервера або з будь-яким **ESPHome Bluetooth proxy** (`active: true`).
 
-- Сама знаходить логер, раз на 60 с підключається, читає регістри й відключається. Поодинокі збої Bluetooth не роблять датчики недоступними: останні значення тримаються до 3 пропущених опитувань (~3 хв).
+- Сама знаходить логер, раз на 2 хв підключається, читає регістри й відключається. Інтервал можна змінити від 30 с до 1 год: «Налаштування → Пристрої та служби → SANDISOLAR BLE → Налаштувати». Поодинокі збої Bluetooth не роблять датчики недоступними: останні значення тримаються до 3 пропущених опитувань (~6 хв).
 - **Тільки читання**: налаштувань інвертора не змінює.
 - Перевірено на SANDISOLAR SD-PRO-4865WP-EU (SANDISOLAR 6500W Off-Grid Solar Hybrid Inverter 48V) з батареєю Deye SE-G5.1 Pro.
 - Основні датчики є завжди. Додаткові (комірки, цикли, ємність, PV, генератор, паралель, лічильники енергії)

@@ -19,11 +19,14 @@ PLATFORMS = ["sensor"]
 # Bluetooth links through proxies drop now and then. Keep the last values for
 # this many failed polls in a row before the sensors become unavailable.
 MAX_MISSED_POLLS = 3
+# Poll interval in seconds, changeable in the integration's options.
+CONF_SCAN_INTERVAL = "scan_interval"
+DEFAULT_SCAN_INTERVAL = 120
 
 
 class Coordinator(DataUpdateCoordinator[dict]):
-    def __init__(self, hass: HomeAssistant, logger_name: str) -> None:
-        super().__init__(hass, _LOGGER, name=f"{DOMAIN} {logger_name}", update_interval=timedelta(seconds=60))
+    def __init__(self, hass: HomeAssistant, logger_name: str, interval: int) -> None:
+        super().__init__(hass, _LOGGER, name=f"{DOMAIN} {logger_name}", update_interval=timedelta(seconds=interval))
         self.logger_name = logger_name
         self.identity: dict[str, str | None] = {}
         self.raw_input: dict[int, int] = {}
@@ -89,11 +92,17 @@ class Coordinator(DataUpdateCoordinator[dict]):
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    coordinator = Coordinator(hass, entry.data["logger"])
+    interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+    coordinator = Coordinator(hass, entry.data["logger"], interval)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:

@@ -2,9 +2,28 @@
   "config": {
     "flow_title": "{name}",
     "step": {
-      "confirm": {"description": "Add SANDISOLAR inverter logger {name}? Data is read over Bluetooth (read-only)."},
-      "user": {"data": {"logger": "Logger name (e.g. WF12345678)"}}
+      "confirm": {
+        "description": "Add SANDISOLAR inverter logger {name}? Data is read over Bluetooth (read-only)."
+      },
+      "user": {
+        "data": {
+          "logger": "Logger name (e.g. WF12345678)"
+        }
+      }
     },
-    "abort": {"already_configured": "Already configured"}
+    "abort": {
+      "already_configured": "Already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "description": "How often Home Assistant connects to the logger over Bluetooth. Each poll briefly occupies a Bluetooth proxy, so a longer interval leaves more airtime for other Bluetooth devices.",
+        "data": {
+          "scan_interval": "Poll interval, seconds (30–3600)"
+        }
+      }
+    }
   }
 }

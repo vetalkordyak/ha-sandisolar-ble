@@ -1,0 +1,29 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": {
+        "description": "Додати логер інвертора SANDISOLAR {name}? Дані читаються по Bluetooth (лише читання)."
+      },
+      "user": {
+        "data": {
+          "logger": "Назва логера (напр. WF12345678)"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Вже налаштовано"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Опитування",
+        "description": "Як часто Home Assistant підключається до логера по Bluetooth. Кожне опитування ненадовго займає Bluetooth-проксі, тож довший інтервал лишає більше ефіру іншим Bluetooth-пристроям.",
+        "data": {
+          "scan_interval": "Інтервал опитування, секунд (30–3600)"
+        }
+      }
+    }
+  }
+}

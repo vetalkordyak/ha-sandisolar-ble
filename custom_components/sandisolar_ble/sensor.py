@@ -14,6 +14,7 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -64,11 +65,24 @@ def _present(reg: Reg, data: dict) -> bool:
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     added: set[str] = set()
+    # Optional sensors that were created before (and not deleted by the user) are
+    # always restored, even if the inverter reports 0 right now (e.g. a daily
+    # counter after midnight). Otherwise they would show as unavailable.
+    prefix = f"{entry.data['logger']}_"
+    known = {
+        e.unique_id.removeprefix(prefix)
+        for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+        if e.domain == "sensor" and e.unique_id.startswith(prefix)
+    }
 
     @callback
     def _add_new() -> None:
         data = coordinator.data or {}
-        new = [Sensor(coordinator, entry, r) for r in INPUT if r.key not in added and _present(r, data)]
+        new = [
+            Sensor(coordinator, entry, r)
+            for r in INPUT
+            if r.key not in added and (r.key in known or _present(r, data))
+        ]
         if new:
             added.update(s.reg.key for s in new)
             async_add_entities(new)

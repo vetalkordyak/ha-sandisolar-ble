@@ -123,6 +123,9 @@ The app may still display *Enabled* even when Bluetooth is off.
   does not report cell voltages, so those sensors simply never appear.
 - Register map and BLE framing (AES-128-CBC wrapped Modbus RTU) are based on the excellent
   reverse-engineering work in [PiotrAuguscik/sandisolar-esp32](https://github.com/PiotrAuguscik/sandisolar-esp32).
+- **Companion tool:** [vetalkordyak/aohai-ble-tool](https://github.com/vetalkordyak/aohai-ble-tool) - a command line
+  tool (Linux, macOS, Windows) for the same logger: change inverter settings, back them up, read firmware
+  versions and update the logger / inverter firmware over Bluetooth.
 - Not affiliated with SANDISOLAR or Aohai. Use at your own risk.
 
 ---
@@ -160,6 +163,8 @@ The app may still display *Enabled* even when Bluetooth is off.
 Проксі або адаптер мають бути в зоні дії логера.
 
 Протокол — за матеріалами проєкту [PiotrAuguscik/sandisolar-esp32](https://github.com/PiotrAuguscik/sandisolar-esp32).
+Щоб змінювати налаштування інвертора, робити їх резервну копію або оновлювати прошивку по Bluetooth, є
+окрема утиліта для командного рядка: [vetalkordyak/aohai-ble-tool](https://github.com/vetalkordyak/aohai-ble-tool).
 Проєкт не пов'язаний із SANDISOLAR чи Aohai.
 
 ## License

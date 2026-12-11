@@ -4,9 +4,15 @@
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 
+> [!IMPORTANT]
+> **Works with a completely stock inverter — no extra hardware, no soldering, no wiring.**
+> No ESP32 inside the inverter, no RS-485/USB cable, no firmware flashing, no cloud account.
+> The integration talks to the Wi-Fi/BLE data logger that ships with the inverter, over Bluetooth.
+> All you need is Home Assistant with Bluetooth (the host adapter or any ESPHome Bluetooth proxy).
+
 Reads a **SANDISOLAR / Aohai** hybrid inverter (tested: SD-PRO-4865WP-EU = Aohai AO-6KSL-G3)
-through the **stock Wi-Fi/BLE data logger** (`WFxxxxxxxx`) over Bluetooth — no cloud, no RS-485 wiring,
-no soldering. Works with the host Bluetooth adapter or any **ESPHome Bluetooth proxy** with `active: true`.
+through the **stock Wi-Fi/BLE data logger** (`WFxxxxxxxx`) over Bluetooth.
+Works with the host Bluetooth adapter or any **ESPHome Bluetooth proxy** with `active: true`.
 
 🇺🇦 [Українською нижче](#українською)
 
@@ -105,6 +111,12 @@ The app may still display *Enabled* even when Bluetooth is off.
 ---
 
 ## Українською
+
+> [!IMPORTANT]
+> **Працює із заводським інвертором як є: без паяння, без проводів і без додаткових плат.**
+> Не треба ставити ESP32 в інвертор, тягнути кабель RS-485/USB, перепрошувати логер чи реєструватися в хмарі.
+> Інтеграція підключається по Bluetooth до штатного Wi-Fi/BLE логера, який іде в комплекті з інвертором.
+> Потрібен лише Home Assistant з Bluetooth (адаптер сервера або будь-який ESPHome Bluetooth proxy).
 
 Інтеграція читає дані з гібридного інвертора **SANDISOLAR / Aohai** (перевірено на SD-PRO-4865WP-EU / AO-6KSL-G3)
 через **штатний Wi-Fi/BLE логер** по Bluetooth: без хмари, без проводів RS-485 і без паяння.

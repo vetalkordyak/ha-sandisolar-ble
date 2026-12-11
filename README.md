@@ -18,6 +18,23 @@ Works with the host Bluetooth adapter or any **ESPHome Bluetooth proxy** with `a
 
 <p align="center"><img src="https://raw.githubusercontent.com/vetalkordyak/ha-sandisolar-ble/main/docs/inverter.webp" alt="SANDISOLAR SD-PRO-4865WP-EU inverter" width="360"><br><sub>SANDISOLAR SD-PRO-4865WP-EU (photo: <a href="https://github.com/bootuz-dinamon/Sandisolar-Aohai-AO-6KSL-G3-Home-Assistant-integration">bootuz-dinamon</a>)</sub></p>
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/device.png" alt="Device page in Home Assistant" width="860"><br>
+  <sub>The inverter in Home Assistant: model, firmware and serial number are read from the inverter itself (serial hidden here).</sub>
+</p>
+
+<p align="center">
+  <img src="docs/history.png" alt="Battery SOC, power and grid voltage history" width="640"><br>
+  <sub>A day with two grid outages: battery SOC, load / battery charge / battery discharge power and grid voltage (example data).</sub>
+</p>
+
+<p align="center">
+  <img src="docs/options.png" alt="Poll interval option" width="480"><br>
+  <sub>The poll interval can be changed in the integration's <b>Configure</b> dialog (default 120 s).</sub>
+</p>
+
 ## Tested devices
 
 | Inverter | Logger firmware | Battery / BMS | Status |

@@ -16,6 +16,18 @@ Works with the host Bluetooth adapter or any **ESPHome Bluetooth proxy** with `a
 
 🇺🇦 [Українською нижче](#українською)
 
+> [!WARNING]
+> **Security: the stock logger's Bluetooth has no protection.** Every logger uses the same built-in
+> encryption key and there is no pairing or PIN. While the logger's Bluetooth is enabled, **anyone within
+> radio range (typically 10-50 m) can read the inverter and change its settings - even switch it off or
+> start a firmware update - without any password or account.** This is a flaw of the vendor's logger, not
+> something this project adds; but this project works through it, and keeping Bluetooth enabled for it
+> keeps the door open.
+> Reduce the risk: this integration keeps the logger's Bluetooth active while it polls (the logger switches
+> it off only after ~30 minutes without traffic), so disable the integration when you do not need it, and
+> avoid using it where strangers can get close to the inverter (apartment blocks, street-side
+> installations). The vendor is being notified.
+
 <p align="center"><img src="https://raw.githubusercontent.com/vetalkordyak/ha-sandisolar-ble/main/docs/inverter.webp" alt="SANDISOLAR SD-PRO-4865WP-EU inverter" width="360"><br><sub>SANDISOLAR SD-PRO-4865WP-EU (photo: <a href="https://github.com/bootuz-dinamon/Sandisolar-Aohai-AO-6KSL-G3-Home-Assistant-integration">bootuz-dinamon</a>)</sub></p>
 
 ## Screenshots
@@ -137,6 +149,17 @@ The app may still display *Enabled* even when Bluetooth is off.
 > Не треба ставити ESP32 в інвертор, тягнути кабель RS-485/USB, перепрошувати логер чи реєструватися в хмарі.
 > Інтеграція підключається по Bluetooth до штатного Wi-Fi/BLE логера, який іде в комплекті з інвертором.
 > Потрібен лише Home Assistant з Bluetooth (адаптер сервера або будь-який ESPHome Bluetooth proxy).
+
+> [!WARNING]
+> **Безпека: Bluetooth штатного логера нічим не захищений.** У всіх логерах однаковий вшитий ключ
+> шифрування, а сполучення (pairing) чи PIN-коду немає. Поки Bluetooth логера увімкнений, **будь-хто в
+> радіусі дії радіо (зазвичай 10–50 м) може читати дані інвертора і змінювати його налаштування — навіть
+> вимкнути його чи запустити оновлення прошивки — без пароля чи акаунта.** Це вада логера виробника, а не
+> цього проєкту, але проєкт працює саме через неї, і ввімкнений для нього Bluetooth тримає ці двері відчиненими.
+> Як зменшити ризик: ця інтеграція тримає Bluetooth логера активним, поки опитує його (сам логер вимикає
+> Bluetooth лише через ~30 хвилин без обміну), тож вимикайте інтеграцію, коли вона не потрібна, і не
+> користуйтеся нею там, де до інвертора можуть підійти сторонні (багатоквартирні будинки, установки біля
+> вулиці). Виробника про проблему повідомляємо.
 
 Інтеграція читає дані з гібридного інвертора **SANDISOLAR / Aohai** (перевірено на SD-PRO-4865WP-EU / AO-6KSL-G3)
 через **штатний Wi-Fi/BLE логер** по Bluetooth: без хмари, без проводів RS-485 і без паяння.

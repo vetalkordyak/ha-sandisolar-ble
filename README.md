@@ -26,7 +26,7 @@ Works with the host Bluetooth adapter or any **ESPHome Bluetooth proxy** with `a
 > Reduce the risk: this integration keeps the logger's Bluetooth active while it polls (the logger switches
 > it off only after ~30 minutes without traffic), so disable the integration when you do not need it, and
 > avoid using it where strangers can get close to the inverter (apartment blocks, street-side
-> installations). The vendor is being notified.
+> installations). The vendor was notified in December 2026.
 
 <p align="center"><img src="https://raw.githubusercontent.com/vetalkordyak/ha-sandisolar-ble/main/docs/inverter.webp" alt="SANDISOLAR SD-PRO-4865WP-EU inverter" width="360"><br><sub>SANDISOLAR SD-PRO-4865WP-EU (photo: <a href="https://github.com/bootuz-dinamon/Sandisolar-Aohai-AO-6KSL-G3-Home-Assistant-integration">bootuz-dinamon</a>)</sub></p>
 
@@ -159,7 +159,7 @@ The app may still display *Enabled* even when Bluetooth is off.
 > Як зменшити ризик: ця інтеграція тримає Bluetooth логера активним, поки опитує його (сам логер вимикає
 > Bluetooth лише через ~30 хвилин без обміну), тож вимикайте інтеграцію, коли вона не потрібна, і не
 > користуйтеся нею там, де до інвертора можуть підійти сторонні (багатоквартирні будинки, установки біля
-> вулиці). Виробника про проблему повідомляємо.
+> вулиці). Виробника про проблему повідомлено в грудні 2026 року.
 
 Інтеграція читає дані з гібридного інвертора **SANDISOLAR / Aohai** (перевірено на SD-PRO-4865WP-EU / AO-6KSL-G3)
 через **штатний Wi-Fi/BLE логер** по Bluetooth: без хмари, без проводів RS-485 і без паяння.

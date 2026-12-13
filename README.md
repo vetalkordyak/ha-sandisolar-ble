@@ -119,7 +119,7 @@ The app may still display *Enabled* even when Bluetooth is off.
 ### Requirements
 
 - A connectable Bluetooth adapter or ESPHome proxy within range of the logger.
-- While Home Assistant is connected (a few seconds each minute), the HaiPower app *Local Tool*
+- While Home Assistant is connected (a few seconds per poll, every 2 minutes by default), the HaiPower app *Local Tool*
   may not be able to connect at the same moment.
 
 ## Adding another model or battery

@@ -13,6 +13,9 @@
     },
     "abort": {
       "already_configured": "Already configured"
+    },
+    "error": {
+      "invalid_name": "Enter the logger name as printed on the stick, e.g. WF12345678."
     }
   },
   "options": {

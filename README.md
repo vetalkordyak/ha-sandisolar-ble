@@ -28,7 +28,7 @@ Works with the host Bluetooth adapter or any **ESPHome Bluetooth proxy** with `a
 > avoid using it where strangers can get close to the inverter (apartment blocks, street-side
 > installations). The vendor was notified in December 2026.
 
-<p align="center"><img src="https://raw.githubusercontent.com/vetalkordyak/ha-sandisolar-ble/main/docs/inverter.webp" alt="SANDISOLAR SD-PRO-4865WP-EU inverter" width="360"><br><sub>SANDISOLAR SD-PRO-4865WP-EU (photo: <a href="https://github.com/bootuz-dinamon/Sandisolar-Aohai-AO-6KSL-G3-Home-Assistant-integration">bootuz-dinamon</a>)</sub></p>
+<p align="center"><img src="https://raw.githubusercontent.com/vetalkordyak/ha-sandisolar-ble/main/docs/inverter.svg" alt="SANDISOLAR SD-PRO-4865WP-EU inverter (illustration)" width="360"></p>
 
 ## Screenshots
 

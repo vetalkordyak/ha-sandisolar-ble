@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 780" width="600" height="780">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e9ebee"/>
+      <stop offset=".06" stop-color="#fbfbfc"/>
+      <stop offset=".7" stop-color="#f6f7f8"/>
+      <stop offset="1" stop-color="#e4e7ea"/>
+    </linearGradient>
+    <linearGradient id="bodyV" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".04"/>
+    </linearGradient>
+    <linearGradient id="cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3f4f6"/>
+      <stop offset="1" stop-color="#e6e8eb"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2d33"/>
+      <stop offset="1" stop-color="#0c0d10"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".16"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lcd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16324a"/>
+      <stop offset="1" stop-color="#0d1f30"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#000" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0b1d33" flood-opacity=".18"/>
+    </filter>
+  </defs>
+
+  <!-- floor shadow -->
+  <ellipse cx="300" cy="742" rx="250" ry="18" fill="url(#shadow)"/>
+
+  <!-- wall bracket -->
+  <rect x="170" y="22" width="260" height="40" rx="8" fill="#23262b"/>
+  <circle cx="196" cy="38" r="5" fill="#f2f3f5"/>
+  <circle cx="404" cy="38" r="5" fill="#f2f3f5"/>
+
+  <g filter="url(#soft)">
+    <!-- body -->
+    <rect x="60" y="48" width="480" height="690" rx="26" fill="url(#body)"/>
+    <rect x="60" y="48" width="480" height="690" rx="26" fill="url(#bodyV)"/>
+    <!-- bottom cover -->
+    <path d="M60 624 H540 V712 a26 26 0 0 1 -26 26 H86 a26 26 0 0 1 -26 -26 Z" fill="url(#cover)"/>
+    <path d="M60 624 H540" stroke="#c9cdd2" stroke-width="2"/>
+    <path d="M62 627 H538" stroke="#ffffff" stroke-width="1.5" opacity=".9"/>
+    <rect x="60" y="48" width="480" height="690" rx="26" fill="none" stroke="#d3d7dc" stroke-width="1.5"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="300" y="196" text-anchor="middle" font-family="Montserrat, 'Avenir Next', 'Segoe UI', Arial, sans-serif"
+        font-size="40" font-weight="500" letter-spacing="4" fill="#1f5a52">SANDISOLAR</text>
+
+  <!-- display window -->
+  <g transform="translate(0 34)">
+    <path d="M168 312 C168 286 186 276 214 276 H392 C414 276 432 282 436 304 L440 440 C440 466 424 478 396 478 H210 C182 478 166 466 166 440 Z"
+          fill="url(#glass)" stroke="#b9bec4" stroke-width="2"/>
+    <path d="M168 312 C168 286 186 276 214 276 H392 C414 276 432 282 436 304 L440 440 C440 466 424 478 396 478 H210 C182 478 166 466 166 440 Z"
+          fill="url(#shine)"/>
+    <!-- green status tab -->
+    <rect x="440" y="300" width="12" height="16" rx="2" fill="#1f7a4d"/>
+
+    <!-- indicator row -->
+    <g fill="none" stroke="#c7ccd2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <!-- status: power -->
+      <path d="M216 296 a6 6 0 1 0 6 0"/><path d="M219 292 v6"/>
+      <!-- pv: panel -->
+      <rect x="252" y="292" width="13" height="9" rx="1"/><path d="M256.3 292 v9 M260.6 292 v9 M252 296.5 h13"/>
+      <!-- bat -->
+      <rect x="296" y="292" width="7" height="11" rx="1"/><path d="M298 290.5 h3"/>
+      <!-- load: house -->
+      <path d="M333 302 v-6 l6 -5 l6 5 v6 z"/>
+      <!-- grid: pylon -->
+      <path d="M376 303 l4 -12 l4 12 M377.5 298 h5 M376 294 h8"/>
+    </g>
+    <g font-family="'Segoe UI', Arial, sans-serif" font-size="8.5" fill="#c7ccd2" text-anchor="middle" letter-spacing=".4">
+      <text x="219" y="315">STATUS</text><text x="258.5" y="315">PV</text><text x="299.5" y="315">BAT</text>
+      <text x="339" y="315">LOAD</text><text x="380" y="315">GRID</text>
+    </g>
+
+    <!-- LCD: home screen (own drawing) -->
+    <svg x="208" y="326" width="184" height="110" viewBox="0 0 800 480">
+      <rect width="800" height="480" fill="#ffffff"/>
+      <g font-family="'Segoe UI', Arial, sans-serif" fill="#0d3b66">
+        <text x="18" y="36" font-size="26">2026-06-21  12:30</text>
+        <circle cx="742" cy="26" r="14" fill="none" stroke="#0d3b66" stroke-width="7"/><circle cx="742" cy="26" r="5" fill="#0d3b66"/>
+        <path d="M58.2 200.1 A78 78 0 1 1 177.8 200.1" fill="none" stroke="#e6e6e6" stroke-width="16" stroke-linecap="round"/><path d="M58.2 200.1 A78 78 0 0 1 142.4 75.9" fill="none" stroke="#7cc8f2" stroke-width="16" stroke-linecap="round"/><path d="M622.2 200.1 A78 78 0 1 1 741.8 200.1" fill="none" stroke="#e6e6e6" stroke-width="16" stroke-linecap="round"/><path d="M58.2 420.1 A78 78 0 1 1 177.8 420.1" fill="none" stroke="#e6e6e6" stroke-width="16" stroke-linecap="round"/><path d="M58.2 420.1 A78 78 0 1 1 196.0 371.4" fill="none" stroke="#7cc8f2" stroke-width="16" stroke-linecap="round"/><path d="M622.2 420.1 A78 78 0 1 1 741.8 420.1" fill="none" stroke="#e6e6e6" stroke-width="16" stroke-linecap="round"/><path d="M622.2 420.1 A78 78 0 0 1 620.5 322.0" fill="none" stroke="#7cc8f2" stroke-width="16" stroke-linecap="round"/>
+        <!-- PV panel -->
+        <g transform="translate(84 92)" fill="#0d3b66"><path d="M8 0 H64 L72 30 H0 Z"/><path d="M18 2 L14 28 M36 2 V28 M54 2 L58 28 M4 15 H68" stroke="#fff" stroke-width="3"/><rect x="32" y="30" width="8" height="14"/><rect x="20" y="42" width="32" height="5"/></g>
+        <!-- pylon -->
+        <g transform="translate(652 86)" fill="none" stroke="#0d3b66" stroke-width="5" stroke-linejoin="round"><path d="M10 70 L28 0 L46 70 M16 46 H40 M20 28 H36 M2 12 H54"/></g>
+        <!-- battery -->
+        <g transform="translate(98 322)" fill="none" stroke="#0d3b66" stroke-width="5"><rect x="0" y="8" width="40" height="62" rx="6"/><path d="M13 2 H27"/><path d="M23 22 L13 42 H25 L17 60" stroke-width="5" stroke-linejoin="round"/></g>
+        <!-- house -->
+        <g transform="translate(648 318)" fill="none" stroke="#0d3b66" stroke-width="5" stroke-linejoin="round"><path d="M4 30 L36 4 L68 30 M12 24 V68 H60 V24"/><rect x="24" y="44" width="12" height="24"/><rect x="44" y="42" width="10" height="10" fill="#0d3b66"/></g>
+        <text x="118" y="270" font-size="30" text-anchor="middle">BMS</text>
+        <text x="682" y="270" font-size="30" text-anchor="middle">EPS</text>
+        <text x="400" y="150" font-size="30" text-anchor="middle">Normal</text>
+        <text x="118" y="312" font-size="20" text-anchor="middle" fill="#21b04b">85%</text>
+        <g font-size="38" fill="#21b04b" text-anchor="middle">
+          <text x="118" y="198">3.42<tspan font-size="16">kW</tspan></text>
+          <text x="682" y="198">0.00<tspan font-size="16">kW</tspan></text>
+          <text x="118" y="420">1.95<tspan font-size="16">kW</tspan></text>
+          <text x="682" y="420">1.47<tspan font-size="16">kW</tspan></text>
+        </g>
+      </g>
+      <!-- flow lines -->
+      <g fill="none" stroke="#0d3b66" stroke-width="4" stroke-dasharray="14 10">
+        <path d="M198 120 H268 V200 H340"/><path d="M198 350 H268 V270 H340"/>
+        <path d="M466 200 H538 V120 H610"/><path d="M466 270 H538 V350 H610"/>
+      </g>
+      <!-- inverter -->
+      <rect x="352" y="164" width="104" height="148" rx="14" fill="#c3d0d8"/>
+      <rect x="382" y="220" width="44" height="28" rx="10" fill="#fff"/><rect x="390" y="228" width="28" height="12" rx="3" fill="#c3d0d8"/>
+      <path d="M352 266 H456" stroke="#fff" stroke-width="3"/>
+    </svg>
+  </g>
+
+  <!-- side highlight -->
+  <rect x="66" y="64" width="6" height="550" rx="3" fill="#fff" opacity=".7"/>
+</svg>

@@ -139,6 +139,8 @@ The app may still display *Enabled* even when Bluetooth is off.
   tool (Linux, macOS, Windows) for the same logger: change inverter settings, back them up, read firmware
   versions and update the logger / inverter firmware over Bluetooth.
 - Not affiliated with SANDISOLAR or Aohai. Use at your own risk.
+- The SANDISOLAR name and logo are trademarks of their owner and are used here only to identify compatible devices.
+  The inverter illustration is an original drawing for this project.
 
 ---
 
@@ -188,7 +190,7 @@ The app may still display *Enabled* even when Bluetooth is off.
 Протокол — за матеріалами проєкту [PiotrAuguscik/sandisolar-esp32](https://github.com/PiotrAuguscik/sandisolar-esp32).
 Щоб змінювати налаштування інвертора, робити їх резервну копію або оновлювати прошивку по Bluetooth, є
 окрема утиліта для командного рядка: [vetalkordyak/aohai-ble-tool](https://github.com/vetalkordyak/aohai-ble-tool).
-Проєкт не пов'язаний із SANDISOLAR чи Aohai.
+Проєкт не пов'язаний із SANDISOLAR чи Aohai. Назва й логотип SANDISOLAR належать їхньому власнику і використані лише для позначення сумісних пристроїв; малюнок інвертора створено для цього проєкту.
 
 ## License
 

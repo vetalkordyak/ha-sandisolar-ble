@@ -3,30 +3,141 @@
     "flow_title": "{name}",
     "step": {
       "confirm": {
-        "description": "Add SANDISOLAR inverter logger {name}? Data is read over Bluetooth (read-only)."
+        "description": "Add SANDISOLAR inverter logger {name}? Data is read over Bluetooth. Changing settings (options) and the cloud Bluetooth wake-up (Reconfigure) are optional and stay off until you turn them on."
       },
       "user": {
         "data": {
           "logger": "Logger name (e.g. WF12345678)"
         }
+      },
+      "reconfigure": {
+        "title": "HaiPower cloud account (optional)",
+        "description": "The logger turns Bluetooth off after about 30 minutes without traffic and after a restart. With your HaiPower account, the integration checks through the cloud when the logger has been unreachable for two polls in a row (at most every 10 minutes) and, if its Bluetooth is off, switches it back on. It only reads the account's device list and the Bluetooth register; nothing else is sent. The password is stored as the MD5 hash the cloud expects, which works like the password for this cloud.\n\nLeave the account empty to stop using the cloud.",
+        "data": {
+          "cloud_server": "Cloud server",
+          "cloud_user": "HaiPower account: phone number exactly as you log in to the app (often without the country code) or e-mail",
+          "cloud_password": "HaiPower password (leave empty to keep the saved one)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "HaiPower cloud login failed",
+        "description": "The cloud rejected the saved password for {account} several times. Enter the current password. To stop using the cloud, cancel this and clear the account with Reconfigure.",
+        "data": {
+          "cloud_password": "HaiPower password"
+        }
       }
     },
     "abort": {
-      "already_configured": "Already configured"
+      "already_configured": "Already configured",
+      "reconfigure_successful": "The cloud account was saved.",
+      "reauth_successful": "The cloud account was updated."
     },
     "error": {
-      "invalid_name": "Enter the logger name as printed on the stick, e.g. WF12345678."
+      "invalid_name": "Enter the logger name as printed on the stick, e.g. WF12345678.",
+      "password_required": "Enter the password for this account.",
+      "cloud_auth": "The cloud rejected the account or password. If you log in with a phone number, try it without the country code (as in the HaiPower app).",
+      "cloud_unreachable": "Could not reach the cloud. Try again later."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Polling",
-        "description": "How often Home Assistant connects to the logger over Bluetooth. Each poll briefly occupies a Bluetooth proxy, so a longer interval leaves more airtime for other Bluetooth devices.",
+        "title": "Options",
+        "description": "**Polling.** Each poll briefly occupies a Bluetooth proxy, so a longer interval leaves more airtime for other devices.\n\n**Inverter settings.** When allowed, the settings this inverter supports (priorities, grid/generator charging, battery SOC limits, buzzer, overload bypass, AC input range) appear as controls and can be changed over Bluetooth. Every change is read back from the inverter. On inverter models other than the tested one, the controls are created disabled: enable the ones whose values match the inverter's own display.\n\nThe optional HaiPower cloud account (switches the logger's Bluetooth back on) is set with **Reconfigure** in the integration's menu.",
         "data": {
-          "scan_interval": "Poll interval, seconds (30–3600)"
+          "scan_interval": "Poll interval, seconds (30–3600)",
+          "allow_writes": "Allow changing inverter settings"
         }
       }
+    }
+  },
+  "selector": {
+    "cloud_server": {
+      "options": {
+        "eu": "Europe (eu.aohaidigitalpower.com)",
+        "global": "Global (cloud.aohaidigitalpower.com)"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "output_source_priority": {
+        "name": "Output source priority",
+        "state": {
+          "sol": "Solar first (SOL)",
+          "uti": "Utility first (UTI)",
+          "sbu": "Solar, battery, utility (SBU)"
+        }
+      },
+      "charger_source_priority": {
+        "name": "Charger source priority",
+        "state": {
+          "cso": "Solar first (CSO)",
+          "snu": "Solar and utility (SNU)",
+          "oso": "Solar only (OSO)"
+        }
+      },
+      "ac_input_range": {
+        "name": "AC input range",
+        "state": {
+          "apl": "Appliance, wide (APL)",
+          "ups": "UPS, narrow (UPS)"
+        }
+      }
+    },
+    "number": {
+      "grid_charge_current": {
+        "name": "Grid charge current"
+      },
+      "charge_stop_soc": {
+        "name": "Charge stop SOC"
+      },
+      "on_grid_discharge_stop_soc": {
+        "name": "Discharge stop SOC (on grid)"
+      },
+      "off_grid_discharge_stop_soc": {
+        "name": "Discharge stop SOC (off grid)"
+      },
+      "on_grid_discharge_resume_soc": {
+        "name": "Discharge resume SOC (on grid)"
+      },
+      "off_grid_discharge_resume_soc": {
+        "name": "Discharge resume SOC (off grid)"
+      }
+    },
+    "switch": {
+      "grid_charging": {
+        "name": "Grid charging"
+      },
+      "generator_charging": {
+        "name": "Generator charging"
+      },
+      "buzzer": {
+        "name": "Buzzer"
+      },
+      "overload_to_bypass": {
+        "name": "Overload to bypass"
+      }
+    }
+  },
+  "exceptions": {
+    "writes_disabled": {
+      "message": "Changing inverter settings is turned off in the integration options."
+    },
+    "out_of_range": {
+      "message": "{setting}: value {value} is outside the allowed range."
+    },
+    "not_reachable": {
+      "message": "The logger {logger} cannot be reached over Bluetooth right now."
+    },
+    "refused": {
+      "message": "{setting}: the inverter refused the value {value} (it may be outside this model's limits)."
+    },
+    "write_failed": {
+      "message": "{setting}: the change could not be sent: {error}"
+    },
+    "not_kept": {
+      "message": "{setting}: the inverter kept {actual} instead of {value}."
     }
   }
 }

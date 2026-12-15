@@ -1,6 +1,6 @@
 {
   "domain": "sandisolar_ble",
-  "name": "SANDISOLAR BLE (read-only)",
+  "name": "SANDISOLAR BLE",
   "bluetooth": [
     {
       "manufacturer_id": 14945,
@@ -19,8 +19,9 @@
     "bluetooth_adapters"
   ],
   "documentation": "https://github.com/vetalkordyak/ha-sandisolar-ble",
+  "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/vetalkordyak/ha-sandisolar-ble/issues",
   "requirements": [],
-  "version": "0.3.2"
+  "version": "0.4.0"
 }

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from homeassistant.components.sensor import SensorDeviceClass as D, SensorEntity, SensorStateClass as S
 from homeassistant.const import (
     PERCENTAGE,
@@ -13,12 +15,19 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
 )
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .coordinator import Coordinator
+from .entity import device_info
 from .registers import GATES, INPUT, Reg
+
+if TYPE_CHECKING:
+    from . import SandisolarConfigEntry
+
+PARALLEL_UPDATES = 0
 
 UNITS = {
     "%": (PERCENTAGE, None),
@@ -62,7 +71,8 @@ def _present(reg: Reg, data: dict) -> bool:
     return not gate or bool(data.get(gate))
 
 
-async def async_setup_entry(hass, entry, async_add_entities):
+async def async_setup_entry(hass: HomeAssistant, entry: SandisolarConfigEntry,
+                            async_add_entities: AddEntitiesCallback) -> None:
     coordinator = entry.runtime_data
     added: set[str] = set()
     # Optional sensors that were created before (and not deleted by the user) are
@@ -91,10 +101,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
     entry.async_on_unload(coordinator.async_add_listener(_add_new))
 
 
-class Sensor(CoordinatorEntity, SensorEntity):
+class Sensor(CoordinatorEntity[Coordinator], SensorEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator, entry, reg: Reg) -> None:
+    def __init__(self, coordinator: Coordinator, entry: SandisolarConfigEntry, reg: Reg) -> None:
         super().__init__(coordinator)
         self.reg = reg
         logger = entry.data["logger"]
@@ -109,16 +119,8 @@ class Sensor(CoordinatorEntity, SensorEntity):
             self._attr_state_class = S.MEASUREMENT
         if reg.diagnostic:
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
-        ident = coordinator.identity
-        self._attr_device_info = DeviceInfo(
-            identifiers={("sandisolar_ble", logger)},
-            name="SANDISOLAR inverter",
-            manufacturer=ident.get("manufacturer") or "SANDISOLAR / Aohai",
-            model=ident.get("model"),
-            serial_number=ident.get("serial"),
-            sw_version=ident.get("firmware"),
-        )
+        self._attr_device_info = device_info(coordinator)
 
     @property
-    def native_value(self):
+    def native_value(self) -> float | int | None:
         return (self.coordinator.data or {}).get(self.reg.key)

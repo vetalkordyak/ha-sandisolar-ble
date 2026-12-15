@@ -1,4 +1,7 @@
-"""HaiPower BLE framing: AES128-CBC (zero padding) around Modbus RTU. Reads only (0x03/0x04).
+"""HaiPower BLE framing: AES128-CBC (zero padding) around Modbus RTU.
+
+Reads use functions 0x03/0x04. Single-register writes (0x06) are only sent for the settings listed in
+settings.py, and only when the user has allowed changes in the integration options.
 
 Protocol per github.com/PiotrAuguscik/sandisolar-esp32.
 """
@@ -6,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import struct
+from typing import Any
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
@@ -38,8 +42,8 @@ def frame_size(logger: bytes, count: int) -> int:
     return 10 + _pad(len(logger) + 2 + 5 + 2 * count)
 
 
-def build(logger: bytes, holding: bool, start: int, count: int, corr: int, slave: int = 1) -> bytes:
-    rtu = struct.pack(">BBHH", slave, 0x03 if holding else 0x04, start, count)
+def build_pdu(logger: bytes, pdu: bytes, corr: int, slave: int = 1) -> bytes:
+    rtu = bytes([slave]) + pdu
     rtu += struct.pack("<H", crc16(rtu))
     plain = logger + struct.pack(">H", len(rtu)) + rtu
     plain += b"\0" * (_pad(len(plain)) - len(plain))
@@ -48,7 +52,16 @@ def build(logger: bytes, holding: bool, start: int, count: int, corr: int, slave
     return frame + struct.pack(">H", crc16(frame))
 
 
-def parse(logger: bytes, frame: bytes, count: int, corr: int) -> list[int]:
+def build(logger: bytes, holding: bool, start: int, count: int, corr: int, slave: int = 1) -> bytes:
+    return build_pdu(logger, struct.pack(">BHH", 0x03 if holding else 0x04, start, count), corr, slave)
+
+
+class ModbusException(ValueError):
+    """The inverter answered with a Modbus exception (e.g. illegal value or register)."""
+
+
+def parse_rtu(logger: bytes, frame: bytes, corr: int) -> bytes:
+    """Check the outer frame and return the inner Modbus RTU reply (without CRC)."""
     if len(frame) < 42 or (len(frame) - 10) % 16:
         raise ValueError(f"bad length {len(frame)}")
     if struct.unpack(">H", frame[-2:])[0] != crc16(frame[:-2]):
@@ -63,7 +76,14 @@ def parse(logger: bytes, frame: bytes, count: int, corr: int) -> list[int]:
     if len(rtu) < 5 or struct.unpack("<H", rtu[-2:])[0] != crc16(rtu[:-2]):
         raise ValueError("inner CRC")
     if rtu[1] & 0x80:
-        raise ValueError(f"modbus exception {rtu[2]}")
+        raise ModbusException(f"modbus exception {rtu[2]}")
+    return rtu[:-2]
+
+
+def parse(logger: bytes, frame: bytes, count: int, corr: int) -> list[int]:
+    rtu = parse_rtu(logger, frame, corr)
+    if rtu[1] not in (0x03, 0x04):
+        raise ValueError(f"unexpected function {rtu[1]:#x}")
     data = rtu[3:3 + rtu[2]]
     if len(data) != 2 * count:
         raise ValueError("register count")
@@ -71,9 +91,9 @@ def parse(logger: bytes, frame: bytes, count: int, corr: int) -> list[int]:
 
 
 class Reader:
-    """Sends read requests over an already-connected bleak client."""
+    """Sends requests over an already-connected bleak client."""
 
-    def __init__(self, client, logger: bytes) -> None:
+    def __init__(self, client: Any, logger: bytes) -> None:
         self.client, self.logger, self.corr = client, logger, 0
         self.queue: asyncio.Queue[bytes] = asyncio.Queue()
 
@@ -87,17 +107,33 @@ class Reader:
             n -= 1
         return n
 
+    async def _request(self, pdu: bytes) -> bytes:
+        self.corr = self.corr % 254 + 1
+        while not self.queue.empty():
+            self.queue.get_nowait()
+        await self.client.write_gatt_char(CHAR, build_pdu(self.logger, pdu, self.corr), response=True)
+        async with asyncio.timeout(10):
+            while True:
+                frame = await self.queue.get()
+                # Skip a late reply to an earlier request (it carries an older correlation id).
+                if len(frame) > 7 and frame[6] == self.corr:
+                    return frame
+
     async def read(self, start: int, count: int, holding: bool = False) -> list[int]:
         out: list[int] = []
         step = self.max_count()
         while count > 0:
             n = min(step, count)
-            self.corr = self.corr % 254 + 1
-            while not self.queue.empty():
-                self.queue.get_nowait()
-            await self.client.write_gatt_char(CHAR, build(self.logger, holding, start, n, self.corr), response=True)
-            frame = await asyncio.wait_for(self.queue.get(), 10)
+            frame = await self._request(struct.pack(">BHH", 0x03 if holding else 0x04, start, n))
             out += parse(self.logger, frame, n, self.corr)
             start += n
             count -= n
         return out
+
+    async def write(self, addr: int, value: int) -> None:
+        """Modbus 0x06 (write single holding register). The inverter echoes the request on success."""
+        pdu = struct.pack(">BHH", 0x06, addr, value & 0xFFFF)
+        frame = await self._request(pdu)
+        rtu = parse_rtu(self.logger, frame, self.corr)
+        if rtu[0] != 1 or rtu[1:] != pdu:
+            raise ValueError(f"unexpected write reply {rtu.hex()}")

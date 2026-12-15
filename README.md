@@ -3,6 +3,7 @@
 <img src="custom_components/sandisolar_ble/brand/icon.png" alt="icon" width="96" align="right">
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
+[![Validate](https://github.com/vetalkordyak/ha-sandisolar-ble/actions/workflows/validate.yml/badge.svg)](https://github.com/vetalkordyak/ha-sandisolar-ble/actions/workflows/validate.yml)
 
 > [!IMPORTANT]
 > **Works with a completely stock inverter — no extra hardware, no soldering, no wiring.**

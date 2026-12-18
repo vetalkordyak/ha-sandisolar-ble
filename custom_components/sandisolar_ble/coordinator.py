@@ -89,8 +89,11 @@ class Coordinator(DataUpdateCoordinator[dict]):
         data = entry.data
         self.cloud_configured = bool(data.get(CONF_CLOUD_USER) and data.get(CONF_CLOUD_PASSWORD_HASH))
         if self.cloud_configured:
-            # Own session (closed with the entry): the vendor login keeps state in session cookies.
-            self._cloud = Cloud(async_create_clientsession(hass), data.get(CONF_CLOUD_SERVER, DEFAULT_CLOUD_SERVER),
+            # Own session for the vendor login cookies, closed explicitly when the entry unloads
+            # (detach() is the helper's way to close it; close() is reserved for the shared session).
+            session = async_create_clientsession(hass, auto_cleanup=False)
+            entry.async_on_unload(session.detach)
+            self._cloud = Cloud(session, data.get(CONF_CLOUD_SERVER, DEFAULT_CLOUD_SERVER),
                                 data[CONF_CLOUD_USER], data[CONF_CLOUD_PASSWORD_HASH])
             entry.async_on_unload(self._cancel_cloud_retry)
 

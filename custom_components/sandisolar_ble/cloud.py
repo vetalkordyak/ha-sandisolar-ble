@@ -11,9 +11,7 @@ logger stopped Bluetooth by itself, so "1" does not prove that Bluetooth is runn
 """
 from __future__ import annotations
 
-import base64
 import hashlib
-import json
 import struct
 from typing import Any
 
@@ -54,30 +52,23 @@ class Cloud:
         return body.get("data")
 
     async def login(self) -> None:
+        """Log in the way the HaiPower app does: the session token comes back in the reply header."""
         self.headers = {}
         self.session.cookie_jar.clear()
-        async with self.session.get(f"{self.base}/auth/getCode", timeout=TIMEOUT) as resp:
+        form = {"userName": self.user, "password": self.pw_hash}
+        async with self.session.post(f"{self.base}/auth/appLogin", data=form, timeout=TIMEOUT) as resp:
             resp.raise_for_status()
-        cookie = next((c for c in self.session.cookie_jar if c.key == "cookie_check_code"), None)
-        if cookie is None:
-            raise CloudError("no session cookie")
-        try:
-            payload = cookie.value.split(".")[1]
-            code = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))["user_id"]
-        except (IndexError, KeyError, TypeError, ValueError) as err:
-            raise CloudError("unexpected session cookie") from err
-        form = {"code": str(code), "userName": self.user, "password": self.pw_hash}
-        async with self.session.post(f"{self.base}/auth/doLogin", data=form, timeout=TIMEOUT) as resp:
-            resp.raise_for_status()
+            token = resp.headers.get("auth_token", "")
             body = await resp.json(content_type=None)
         if not isinstance(body, dict):
             raise CloudError("unexpected login answer")
         if body.get("code") != 200:
             raise CloudAuthError(str(body.get("msg") or f"code {body.get('code')}"))
         data = body.get("data")
-        if not isinstance(data, dict) or "id" not in data:
+        if not isinstance(data, dict) or "id" not in data or not token:
             raise CloudError("unexpected login answer")
-        self.headers = {"system_hid": str(data["id"]), "Accept": "application/json", "Referer": self.base + "/"}
+        self.headers = {"system_hid": str(data["id"]), "Cookie": f"AUTH_USER_TOKEN={token}",
+                        "Accept": "application/json"}
 
     async def _address(self, logger: str) -> int:
         params = {"id": 0, "offset": 0, "pageNum": 1, "pageSize": 200, "type": 0}
